@@ -3,7 +3,7 @@ import { ref, watch, computed, onUnmounted, onMounted } from 'vue';
 import useContactStore from '../stores/contactStore';
 import ContactPicture from "./ContactPicture.vue";
 import { validateContactForm } from "../validation/contactForm";
-import router from '../router';
+import { useRouter } from 'vue-router';
 
 const STORAGE_KEY = "new-contact-form-data";
 
@@ -25,7 +25,7 @@ const props = defineProps({
 		default: 'create' // 'create' or 'edit'
 	}
 });
-
+const router = useRouter()
 const emit = defineEmits(['submit']);
 
 const contactStore = useContactStore();
@@ -33,6 +33,7 @@ const contactStore = useContactStore();
 const form = ref({ ...props.contactData });
 const errors = ref({});
 const defaultPicture = computed(() => contactStore.getNextDefaultPicture);
+
 function setDefaultPicture() {
 	form.value.picture = defaultPicture.value;
 }
@@ -72,7 +73,6 @@ function handleSubmit() {
 		errors.value = validActionData.errors
 		return;
 	}
-
 	emit('submit', { ...form.value });
 	form.value = getDefaultFormValues();
 	router.push("/");
@@ -92,20 +92,20 @@ function handleSubmit() {
 			<div class="form-group">
 				<label for="name">Name</label>
 				<label class="error" for="name" v-if="errors.name">{{ errors.name }}</label>
-				<input id="name" v-model.trim="form.name" placeholder="Enter your name" autocomplete="name" required />
+				<input id="name" name="name" v-model.trim="form.name" placeholder="Enter your name" autocomplete="name" required />
 			</div>
 
 			<div class="form-group">
 				<label for="email">Email</label>
 				<label class="error" for="email" v-if="errors.email">{{ errors.email }}</label>
-				<input id="email" v-model.trim="form.email" autocomplete="email" inputmode="email"
+				<input id="email" name="email" v-model.trim="form.email" autocomplete="email" inputmode="email"
 					placeholder="Enter your email" type="email" required />
 			</div>
 
 			<div class="form-group">
 				<label for="phone">Phone</label>
 				<label class="error" for="phone" v-if="errors.phone">{{ errors.phone }}</label>
-				<input id="phone" v-model.trim="form.phone" autocomplete="tel" minlength="9" maxlength="9"
+				<input id="phone" name="phone" v-model.trim="form.phone" autocomplete="tel" minlength="9" maxlength="9"
 					placeholder="Enter your phone number" required />
 			</div>
 
@@ -115,7 +115,7 @@ function handleSubmit() {
 						@click.prevent="setDefaultPicture">Set Default</button>
 				</div>
 				<label class="error" for="picture" v-if="errors.picture">{{ errors.picture }}</label>
-				<input id="picture" v-model.trim="form.picture" required placeholder="Enter your picture URL"
+				<input id="picture" name="picture" v-model.trim="form.picture" required placeholder="Enter your picture URL"
 					inputmode="url" autocomplete="url" />
 			</div>
 

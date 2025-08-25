@@ -56,14 +56,14 @@ function handleSubmit() {
 			<div class="form-group">
 				<label for="username">Username</label>
 				<label class="error" v-if="errors.username">{{ errors.username }}</label>
-				<input id="username" v-model.trim="username" minlength="3" maxlength="20" autocomplete="username"
+				<input id="username" name="username" v-model.trim="username" minlength="3" maxlength="20" autocomplete="username"
 					placeholder="Enter your username" required />
 			</div>
 
 			<div class="form-group">
 				<label for="password">Password</label>
 				<label class="error" v-if="errors.password">{{ errors.password }}</label>
-				<input id="password" type="password" v-model.trim="password" minlength="6"
+				<input id="password" name="password" type="password" v-model.trim="password" minlength="6"
 					autocomplete="current-password" maxlength="20" placeholder="Enter your password" required />
 			</div>
 
