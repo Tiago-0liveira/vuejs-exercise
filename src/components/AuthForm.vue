@@ -22,6 +22,7 @@ const router = useRouter();
 
 function handleSubmit() {
 	errors.value = validateSignupForm(username.value, password.value);
+	console.log(errors.value);
 	if (Object.keys(errors.value).length > 0) return;
 
 	const validationErrors = validateSignupForm(username.value, password.value);
