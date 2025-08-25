@@ -16,7 +16,7 @@ const useContactStore = defineStore("contacts", {
 	actions: {
 		addContact(contact) {
 			if (!this.isValidAction(contact, 'create').success) return
-			
+
 			this.contacts.push({ id: this.nextId++, ...contact });
 			this.save()
 		},
@@ -35,7 +35,7 @@ const useContactStore = defineStore("contacts", {
 			const errors = {}
 			let found = undefined;
 			if (mode === 'create') {
-				found = this.contacts.find(c => c.email === data.email || c.phone === data.phone)				
+				found = this.contacts.find(c => c.email === data.email || c.phone === data.phone)
 			} else {
 				found = this.contacts.find(c => c.id !== data.id && (c.email === data.email || c.phone === data.phone));
 			}
@@ -44,7 +44,7 @@ const useContactStore = defineStore("contacts", {
 				if (found.phone === data.phone) errors.phone = "Phone already exists!";
 			}
 
-			return {success: found === undefined, errors};
+			return { success: found === undefined, errors };
 		},
 		deleteContact(id) {
 			this.contacts = this.contacts.filter(contact => {

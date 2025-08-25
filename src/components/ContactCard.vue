@@ -1,17 +1,14 @@
 <script setup>
-import useContactStore from '../stores/contactStore';
 import { useRouter } from 'vue-router';
 import ContactPicture from "./ContactPicture.vue";
-import { useModalStore } from '../stores/modal';
+import useModalStore from '../stores/modal';
+import useContactStore from '../stores/contactStore';
+import useAuthStore from '../stores/authStore';
 
 const props = defineProps({
 	id: {
 		type: Number,
 		required: true
-	},
-	author: {
-		type: Boolean,
-		default: false
 	}
 });
 
@@ -19,16 +16,17 @@ const router = useRouter();
 const contactStore = useContactStore();
 const contact = contactStore.getContactById(props.id);
 const modal = useModalStore();
+const authStore = useAuthStore();
 
 function deleteContact() {
-  modal.open({
-    text: `Are you sure you want to delete ${contact.name || props.id}?`,
-    onDelete: () => {
-      try {
-		contactStore.deleteContact(parseInt(props.id));
-	  } catch {}
-    }
-  })
+	modal.open({
+		text: `Are you sure you want to delete ${contact.name || props.id}?`,
+		onDelete: () => {
+			try {
+				contactStore.deleteContact(parseInt(props.id));
+			} catch { }
+		}
+	})
 }
 
 function goToDetails() {
@@ -46,12 +44,14 @@ const maxChars = 20
 	<div class="contact-card" v-if="contact">
 		<ContactPicture class="contact-picture" @click="goToDetails" :picture="contact.picture" :alt="contact.name" />
 		<div class="contact-info">
-			<h2 @click="goToDetails">{{ contact.name.slice(0, maxChars) }}{{ contact.name.length > maxChars ? '...' : '' }}</h2>
-			<p class="email">✉️ {{ contact.email.slice(0, maxChars) }}{{ contact.email.length > maxChars ? '...' : '' }}</p>
+			<h2 @click="goToDetails">{{ contact.name.slice(0, maxChars) }}{{ contact.name.length > maxChars ? '...' : ''
+			}}</h2>
+			<p class="email">✉️ {{ contact.email.slice(0, maxChars) }}{{ contact.email.length > maxChars ? '...' : '' }}
+			</p>
 			<p class="phone">📞 {{ contact.phone }}</p>
 		</div>
-		
-		<div class="contact-actions" v-if="true">
+
+		<div class="contact-actions" v-if="authStore.isAuthenticated">
 			<button class="edit" @click="editContact">Edit</button>
 			<button @click="deleteContact">Delete</button>
 		</div>
@@ -63,7 +63,6 @@ const maxChars = 20
 </template>
 
 <style scoped>
-
 .contact-card {
 	display: flex;
 	align-items: center;

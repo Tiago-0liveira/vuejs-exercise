@@ -2,7 +2,8 @@
 import { computed, ref, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import useContactStore from '../stores/contactStore';
-import { useModalStore } from '../stores/modal';
+import useModalStore from '../stores/modal';
+import useAuthStore from '../stores/authStore';
 
 const route = useRoute();
 const router = useRouter();
@@ -14,6 +15,7 @@ const contact = computed(() => {
 	loading.value = false;
 	return c;
 });
+const authStore = useAuthStore();
 
 
 watchEffect(() => {
@@ -24,21 +26,21 @@ watchEffect(() => {
 
 // Edit contact
 function editContact() {
-  router.push({ name: 'ContactForm', params: { id: route.params.id } });
+	router.push({ name: 'ContactForm', params: { id: route.params.id } });
 }
 
 const modal = useModalStore()
 
 function deleteContact() {
-  modal.open({
-    text: `Are you sure you want to delete ${contact.value.name || route.params.id}?`,
-    onDelete: () => {
-		try {
-			contactStore.deleteContact(parseInt(route.params.id));
-			router.push({ name: "Home" })
-		} catch {}
-    }
-  })
+	modal.open({
+		text: `Are you sure you want to delete ${contact.value.name || route.params.id}?`,
+		onDelete: () => {
+			try {
+				contactStore.deleteContact(parseInt(route.params.id));
+				router.push({ name: "Home" })
+			} catch { }
+		}
+	})
 }
 
 </script>
@@ -55,7 +57,7 @@ function deleteContact() {
 				<h1>{{ contact.name }}</h1>
 				<p class="email">✉️ {{ contact.email }}</p>
 				<p class="phone">📞 {{ contact.phone }}</p>
-				<div class="buttons">
+				<div class="buttons" v-if="authStore.isAuthenticated">
 					<button class="edit-button" @click="editContact">Edit</button>
 					<button class="delete-button" @click="deleteContact">Delete</button>
 				</div>
@@ -69,12 +71,12 @@ function deleteContact() {
 </template>
 
 <style scoped>
-
 div.loading {
 	display: flex;
 	justify-content: space-around;
 	align-items: center;
 }
+
 div.loading h2 {
 	margin-right: 10px;
 }
@@ -126,6 +128,7 @@ div.loading h2 {
 .contact-info .buttons button {
 	background-color: #252525;
 }
+
 .contact-info .buttons .edit-button {
 	color: yellow;
 }
@@ -137,6 +140,7 @@ div.loading h2 {
 .contact-info .buttons .delete-button {
 	color: red;
 }
+
 .contact-info .buttons .delete-button:hover {
 	border-color: red;
 }

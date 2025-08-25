@@ -1,5 +1,5 @@
 <script setup>
-import { useModalStore } from "../stores/modal"
+import useModalStore from "../stores/modal"
 
 const modal = useModalStore()
 </script>
@@ -105,6 +105,4 @@ const modal = useModalStore()
 .modal-fade-leave-from {
 	opacity: 1;
 }
-
-
 </style>

@@ -1,7 +1,7 @@
 // stores/modal.js
 import { defineStore } from "pinia"
 
-export const useModalStore = defineStore("modal", {
+const useModalStore = defineStore("modal", {
 	state: () => ({
 		isOpen: false,
 		message: "",
@@ -25,3 +25,6 @@ export const useModalStore = defineStore("modal", {
 		}
 	}
 })
+
+
+export default useModalStore;

@@ -1,10 +1,11 @@
 <script setup>
 import { ref, watch, computed, onUnmounted, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
 import useContactStore from '../stores/contactStore';
 import ContactPicture from "./ContactPicture.vue";
 import { validateContactForm } from "../validation/contactForm";
 import router from '../router';
+
+const STORAGE_KEY = "new-contact-form-data";
 
 const getDefaultFormValues = () => ({
 	name: '',
@@ -35,43 +36,43 @@ const defaultPicture = computed(() => contactStore.getNextDefaultPicture);
 function setDefaultPicture() {
 	form.value.picture = defaultPicture.value;
 }
-watch(() => props.contactData, (newData) => {
-	form.value = { ...newData };
-});
 
 onMounted(() => {
 	if (props.mode !== "create") return;
 	try {
-		const savedFormData = localStorage.getItem("new-contact-form-data");
+		/* get saved form data */
+		const savedFormData = localStorage.getItem(STORAGE_KEY);
 		if (savedFormData) {
 			const parsedValue = JSON.parse(savedFormData);
 			if (parsedValue instanceof Object && Object.keys(getDefaultFormValues()).every(key => key in parsedValue)) {
 				form.value = { ...parsedValue };
-				localStorage.removeItem("new-contact-form-data");
+				localStorage.removeItem(STORAGE_KEY);
 			}
 		}
-	} catch {}
+	} catch { }
 })
 
 onUnmounted(() => {
 	if (props.mode === 'create') {
 		const stringyfied = JSON.stringify(form.value)
-		localStorage.setItem("new-contact-form-data", stringyfied);
+		localStorage.setItem(STORAGE_KEY, stringyfied);
 	}
 })
 
 function handleSubmit() {
+	/* form validation */
 	const validationErrors = validateContactForm(form.value.name, form.value.email, form.value.phone);
 	if (Object.keys(validationErrors).length > 0) {
 		errors.value = validationErrors
 		return;
 	}
+	/* check if email and phone are unique */
 	const validActionData = contactStore.isValidAction(form.value, props.mode)
 	if (!validActionData.success) {
 		errors.value = validActionData.errors
 		return;
 	}
-	
+
 	emit('submit', { ...form.value });
 	form.value = getDefaultFormValues();
 	router.push("/");
@@ -91,27 +92,31 @@ function handleSubmit() {
 			<div class="form-group">
 				<label for="name">Name</label>
 				<label class="error" for="name" v-if="errors.name">{{ errors.name }}</label>
-				<input id="name" v-model.trim="form.name" placeholder="Enter your name"  autocomplete="name" required />
+				<input id="name" v-model.trim="form.name" placeholder="Enter your name" autocomplete="name" required />
 			</div>
 
 			<div class="form-group">
 				<label for="email">Email</label>
 				<label class="error" for="email" v-if="errors.email">{{ errors.email }}</label>
-				<input id="email" v-model.trim="form.email" autocomplete="email" inputmode="email" placeholder="Enter your email" type="email" required />
+				<input id="email" v-model.trim="form.email" autocomplete="email" inputmode="email"
+					placeholder="Enter your email" type="email" required />
 			</div>
 
 			<div class="form-group">
 				<label for="phone">Phone</label>
 				<label class="error" for="phone" v-if="errors.phone">{{ errors.phone }}</label>
-				<input id="phone" v-model.trim="form.phone" autocomplete="tel" minlength="9" maxlength="9" placeholder="Enter your phone number" required />
+				<input id="phone" v-model.trim="form.phone" autocomplete="tel" minlength="9" maxlength="9"
+					placeholder="Enter your phone number" required />
 			</div>
 
 			<div class="form-group">
 				<div class="label-button">
-					<label for="picture">Picture URL</label><button :disabled="form.picture === defaultPicture" @click.prevent="setDefaultPicture">Set Default</button>
+					<label for="picture">Picture URL</label><button :disabled="form.picture === defaultPicture"
+						@click.prevent="setDefaultPicture">Set Default</button>
 				</div>
 				<label class="error" for="picture" v-if="errors.picture">{{ errors.picture }}</label>
-				<input id="picture" v-model.trim="form.picture" required placeholder="Enter your picture URL" inputmode="url" autocomplete="url"/>
+				<input id="picture" v-model.trim="form.picture" required placeholder="Enter your picture URL"
+					inputmode="url" autocomplete="url" />
 			</div>
 
 			<button type="submit" class="submit-btn" :class="props.mode">
@@ -151,9 +156,11 @@ function handleSubmit() {
 .form-header div h2 {
 	margin: 0;
 }
+
 .form-header div h2.edit {
 	color: yellow;
 }
+
 .form-header div h2.create {
 	color: #42b983;
 }

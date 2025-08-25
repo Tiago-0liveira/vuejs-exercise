@@ -12,10 +12,10 @@ const foundContact = computed(() => {
 	try {
 		console.log(contactStore.getAllContacts.length)
 		const found = contactStore.getContactById(parseInt(route.params.id))
-		if (!found && route.params.id) router.replace({name: "NotFound"})
+		if (!found && route.params.id) router.replace({ name: "NotFound" })
 		return found;
 	} catch (error) {
-		router.replace({name: "NotFound"})
+		router.replace({ name: "NotFound" })
 	}
 })
 const mode = route.params.id ? 'edit' : 'create';
